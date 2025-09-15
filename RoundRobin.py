@@ -18,35 +18,30 @@ current_time = 0
 gantt = []
 Queue = deque()
 
-# Main Round Robin loop
 while True:
-    # Add all newly arrived processes to the queue
+    # Add newly arrived processes
     for i in range(n_process):
-        if ArrivalT[i] <= current_time and remaining[i] > 0 and i not in Queue:
+        if current_time >= ArrivalT[i] and remaining[i] > 0 and i not in Queue:
             Queue.append(i)
 
     if not Queue:
-        # If all processes are done, break
         if all(r == 0 for r in remaining):
             break
-        # Otherwise, CPU idle until next arrival
         gantt.append("Idle")
         current_time += 1
         continue
 
-    # Dequeue and execute
     p = Queue.popleft()
     exec_time = min(TimeQuantum, remaining[p])
     gantt.append(f"P{p}")
     current_time += exec_time
     remaining[p] -= exec_time
 
-    # Add processes that arrived during this execution
+    # Add processes that arrived while executing
     for i in range(n_process):
-        if ArrivalT[i] <= current_time and remaining[i] > 0 and i not in Queue and i != p:
+        if current_time >= ArrivalT[i] and remaining[i] > 0 and i not in Queue and i != p:
             Queue.append(i)
 
-    # If process still needs time, re-queue
     if remaining[p] > 0:
         Queue.append(p)
     else:
@@ -54,14 +49,12 @@ while True:
         WT[p] = TAT[p] - BurstT[p]
 
 # Output
-print("\nGantt Chart Sequence:")
+print("\nGantt Chart:")
 print(" -> ".join(gantt))
 
-print("\nProcess\tArrival\tBurst\tWaiting\tTurnaround")
+print("\nProcess\tAT\tBT\tTAT\tWT")
 for i in range(n_process):
-    print(f"P{i}\t{ArrivalT[i]}\t{BurstT[i]}\t{WT[i]}\t{TAT[i]}")
+    print(f"P{i}\t{ArrivalT[i]}\t{BurstT[i]}\t{TAT[i]}\t{WT[i]}")
 
-AWT = sum(WT) / n_process
-ATT = sum(TAT) / n_process
-print(f"\nAverage Waiting Time (AWT): {AWT:.2f}")
-print(f"Average Turnaround Time (ATT): {ATT:.2f}")
+print(f"\nAverage TAT = {sum(TAT)/n_process:.2f}")
+print(f"Average WT = {sum(WT)/n_process:.2f}")
